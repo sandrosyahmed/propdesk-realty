@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>PropDesk — Real Estate Portal, Installment Calculator &amp; Viewing CRM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Cormorant+Garamond:wght@700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    :root{
+      --bg:#F8F7F4; --surface:#FFFFFF; --subtle:#EFECE6; --border:#E2DDD3;
+      --charcoal:#1C1917; --bronze:#B48A4E; --bronze-dark:#8F6B36;
+      --ink:#1C1917; --muted:#6B655E; --ok:#0F766E;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--ink);font-family:'Cairo',system-ui,sans-serif;min-height:100vh;display:flex;overflow-x:hidden}
+    body.sb-open{overflow:hidden}
+    .sb-backdrop{display:none;position:fixed;inset:0;background:rgba(28,25,23,.6);backdrop-filter:blur(4px);z-index:900}
+    .sb-backdrop.open{display:block}
+    .sidebar{width:270px;flex-shrink:0;background:var(--charcoal);color:#F8F7F4;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;z-index:50}
+    .sb-head{padding:18px 16px;border-bottom:1px solid rgba(180,138,78,.28);display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .brand{display:flex;align-items:center;gap:11px}
+    .brand-mark{width:42px;height:42px;border-radius:11px;background:linear-gradient(135deg,#D6B074,#B48A4E);color:#1C1917;display:grid;place-items:center}
+    .brand-name{font-family:'Cormorant Garamond',serif;font-size:23px;font-weight:700;line-height:1}
+    .brand-sub{font-size:10px;color:#D6B074;font-weight:700}
+    .sb-close{display:none;width:34px;height:34px;border-radius:9px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;align-items:center;justify-content:center;cursor:pointer}
+    .sb-nav{padding:12px;flex:1;display:flex;flex-direction:column;gap:4px}
+    .nav-btn{width:100%;border:0;background:transparent;color:#D6D3D1;padding:11px 12px;border-radius:10px;display:flex;align-items:center;gap:10px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;text-align:start;transition:.16s}
+    .nav-btn svg{width:17px;height:17px}
+    .nav-btn:hover{background:rgba(255,255,255,.08);color:#fff}
+    .nav-btn.active{background:var(--bronze);color:#1C1917;font-weight:900}
+    .sb-foot{padding:12px 16px;border-top:1px solid rgba(180,138,78,.22);font-size:11px;color:#A8A29E;display:flex;justify-content:space-between}
+
+    .main{flex:1;min-width:0;display:flex;flex-direction:column}
+    .topbar{position:sticky;top:0;z-index:40;background:rgba(248,247,244,.94);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:12px 22px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+    .topbar h1{margin:0;font-size:17px;font-weight:900}
+    .topbar small{font-size:11px;color:var(--muted);display:block}
+    .content{padding:18px 22px 86px;max-width:1380px;width:100%;margin:0 auto}
+    .view{display:none;animation:fadeUp .25s ease}.view.active{display:block}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+    .re-hero{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--border);margin-bottom:18px;min-height:172px;display:flex;align-items:flex-end;background:url('https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1400&q=80') center/cover}
+    .re-hero::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(28,25,23,.92),rgba(180,138,78,.35))}
+    .re-hero-in{position:relative;z-index:2;padding:20px 22px;color:#fff;width:100%}
+
+    .unit-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+    .unit{background:#fff;border:1px solid var(--border);border-radius:16px;overflow:hidden;transition:transform .22s ease,box-shadow .22s ease}
+    .unit:hover{transform:translateY(-4px);box-shadow:0 16px 32px rgba(28,25,23,.12)}
+    .unit img{width:100%;height:170px;object-fit:cover;display:block}
+    .unit-b{padding:14px}
+
+    .card{background:#fff;border:1px solid var(--border);border-radius:16px;padding:18px;margin-bottom:16px}
+    .card-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px}
+    .card-h h2{margin:0;font-size:15px;font-weight:800;display:flex;align-items:center;gap:8px}
+    .card-h h2 svg{color:var(--bronze);width:18px;height:18px}
+    .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:13px;margin-bottom:16px}
+    .kpi{background:#fff;border:1px solid var(--border);border-inline-start:4px solid var(--bronze);border-radius:14px;padding:14px}
+    .kpi small{font-size:11px;color:var(--muted);font-weight:700} .kpi b{font-size:22px;display:block;margin-top:4px}
+
+    .btn{padding:8px 14px;border-radius:10px;border:0;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+    .btn-bronze{background:var(--bronze);color:#1C1917} .btn-bronze:hover{background:var(--bronze-dark);color:#fff}
+    .btn-dark{background:var(--charcoal);color:#fff}
+    .btn-sec{background:#fff;color:var(--ink);border:1px solid var(--border)}
+    .btn-sm{padding:6px 10px;font-size:11px;border-radius:8px}
+    .badge{font-size:10px;font-weight:800;padding:3px 9px;border-radius:99px;display:inline-block}
+    .b-ok{background:#ECFDF5;color:#065F46} .b-bronze{background:#FEF3C7;color:#92400E}
+
+    label{display:block;font-size:11px;font-weight:800;color:var(--muted);margin:8px 0 4px}
+    input,select{width:100%;padding:9px 11px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--ink);font-family:inherit;font-size:12px}
+    .row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+    table{width:100%;border-collapse:collapse;font-size:12px}
+    th,td{padding:10px 8px;border-bottom:1px solid var(--subtle);text-align:start}
+    th{background:var(--bg);color:var(--muted);font-size:11px}
+
+    .toasts{position:fixed;bottom:74px;inset-inline-end:20px;z-index:1200;display:flex;flex-direction:column;gap:8px}
+    .toast{background:var(--charcoal);color:#fff;border-inline-start:4px solid var(--bronze);padding:10px 16px;border-radius:11px;font-size:12px;font-weight:700}
+    .mob-btn{display:none}
+    @media(max-width:960px){.mob-btn,.sb-close{display:inline-flex}.sidebar{position:fixed;inset-block:0;inset-inline-start:0;width:min(300px,86vw);z-index:950;transform:translateX(105%);transition:transform .24s ease}.sidebar.open{transform:translateX(0)}.row-3{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+<div class="sb-backdrop" id="sbBackdrop" onclick="closeSidebar()"></div>
+<aside class="sidebar" id="sidebar">
+  <div class="sb-head">
+    <div class="brand">
+      <div class="brand-mark"><i data-lucide="building-2"></i></div>
+      <div><div class="brand-name">PropDesk</div><div class="brand-sub">REAL ESTATE &amp; BROKERAGE OS</div></div>
+    </div>
+    <button class="sb-close" type="button" onclick="closeSidebar()"><i data-lucide="x"></i></button>
+  </div>
+  <nav class="sb-nav">
+    <button class="nav-btn active" data-v="units"><i data-lucide="home"></i><span>الوحدات والمشاريع العقارية</span></button>
+    <button class="nav-btn" data-v="calc"><i data-lucide="calculator"></i><span>حاسبة المقدم والأقساط الفورية</span></button>
+    <button class="nav-btn" data-v="leads"><i data-lucide="users"></i><span>طلبات المعاينة والعملاء (CRM)</span></button>
+  </nav>
+  <div class="sb-foot"><span>PropDesk Open OS</span><a href="https://github.com/sandrosyahmed/propdesk-realty" target="_blank" style="color:#D6B074;text-decoration:none;font-weight:800">GitHub ↗</a></div>
+</aside>
+
+<div class="main">
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:10px">
+      <button class="btn btn-sec btn-sm mob-btn" type="button" onclick="toggleSidebar()"><i data-lucide="menu"></i></button>
+      <div><h1 id="pgTitle">الوحدات والمشاريع العقارية — PropDesk</h1><small>بوابة عقارية خاصة بدون منافسين · حاسبة مقدم وأقساط · حجز معاينة واتساب · مزامنة Google Sheets</small></div>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="re-hero">
+      <div class="re-hero-in">
+        <span class="badge b-bronze">★ بوابتك العقارية الخاصة — 0% عمولة وسطاء</span>
+        <h2 style="margin:6px 0 2px;font-size:22px">اعرض وحداتك ومشاريعك الفاخرة مع حاسبة أقساط فورية</h2>
+        <div style="font-size:12px;opacity:.92">يجهز العميل المقدم والقسط الشهري قبل ما يكلمك على واتساب + مزامنة كاملة مع Google Sheets</div>
+      </div>
+    </div>
+
+    <div class="kpi-grid" id="pdKpis"></div>
+
+    <section id="view-units" class="view active">
+      <div class="unit-grid" id="unitGrid"></div>
+    </section>
+
+    <section id="view-calc" class="view">
+      <div class="card">
+        <div class="card-h"><h2><i data-lucide="calculator"></i> حاسبة المقدم والأقساط الشهرية (Live Mortgage &amp; Installment Calculator)</h2></div>
+        <div class="row-3">
+          <div><label>سعر الوحدة (جنيه / درهم / ريال)</label><input id="cPrice" type="number" value="6500000" oninput="calcInst()" /></div>
+          <div><label>نسبة المقدم (%)</label><input id="cDown" type="number" value="15" min="5" max="70" oninput="calcInst()" /></div>
+          <div><label>سنوات التقسيط</label><input id="cYears" type="number" value="8" min="1" max="15" oninput="calcInst()" /></div>
+        </div>
+        <div class="kpi-grid" id="calcOut" style="margin-top:16px"></div>
+      </div>
+    </section>
+
+    <section id="view-leads" class="view">
+      <div class="card">
+        <div class="card-h"><h2><i data-lucide="users"></i> جدول طلبات المعاينة والعملاء المحتملين</h2></div>
+        <div style="overflow:auto"><table><thead><tr><th>العميل</th><th>الوحدة المطلوبة</th><th>الميزانية</th><th>الحالة</th><th>واتساب</th></tr></thead><tbody id="leadsBody"></tbody></table></div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div class="toasts" id="toastHost"></div>
+<script>
+const KEY = 'propdesk_realty_v2';
+const SEED = {
+  units: [
+    {id:'U-101', title:'فيلا مستقلة — التجمع الخامس', area:'340 م² · 4 غرف', price:14500000, status:'متاح', img:'https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=700&q=80'},
+    {id:'U-102', title:'بنتهاوس بإطلالة بانوراما — الشيخ زايد', area:'245 م² · 3 غرف + روف', price:8900000, status:'متاح', img:'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=700&q=80'},
+    {id:'U-103', title:'شقة فاخرة — العاصمة الإدارية R7', area:'185 م² · 3 غرف', price:5400000, status:'محجوز جزئياً', img:'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=700&q=80'}
+  ],
+  leads: [
+    {name:'م. شريف كامل', phone:'201001122334', unit:'فيلا مستقلة — التجمع الخامس', budget:'15,000,000', status:'معاينة غداً'},
+    {name:'د. لمياء حسن', phone:'201122334455', unit:'بنتهاوس — الشيخ زايد', budget:'9,000,000', status:'مهتم جاد'}
+  ]
+};
+let state = JSON.parse(localStorage.getItem(KEY) || JSON.stringify(SEED));
+const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+function toast(m){ const d=document.createElement('div'); d.className='toast'; d.textContent=m; toastHost.appendChild(d); setTimeout(()=>d.remove(),2800); }
+function openSidebar(){ sidebar.classList.add('open'); sbBackdrop.classList.add('open'); document.body.classList.add('sb-open'); }
+function closeSidebar(){ sidebar.classList.remove('open'); sbBackdrop.classList.remove('open'); document.body.classList.remove('sb-open'); }
+function toggleSidebar(){ sidebar.classList.contains('open') ? closeSidebar() : openSidebar(); }
+document.querySelectorAll('.nav-btn').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.nav-btn,.view').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active'); document.getElementById('view-'+b.dataset.v).classList.add('active');
+  pgTitle.textContent = b.textContent.trim() + ' — PropDesk'; closeSidebar(); renderAll();
+});
+
+function bookViewing(title, price){
+  state.leads.unshift({name:'طلب معاينة جديد', phone:'201039542011', unit:title, budget:price.toLocaleString(), status:'جديد'});
+  save(); renderAll(); toast(`تم تسجيل طلب معاينة لـ "${title}"`);
+}
+function calcInst(){
+  const p=+cPrice.value||0, dPct=+cDown.value||10, yrs=Math.max(1,+cYears.value||5);
+  const down=Math.round(p*(dPct/100)), rem=p-down, monthly=Math.round(rem/(yrs*12)), quarterly=monthly*3;
+  calcOut.innerHTML = [
+    ['قيمة المقدم المطلوب', down.toLocaleString()],
+    ['المبلغ المتبقي للتقسيط', rem.toLocaleString()],
+    ['القسط الشهري التقديري', monthly.toLocaleString()],
+    ['القسط ربع السنوي', quarterly.toLocaleString()]
+  ].map(([l,v])=>`<div class="kpi"><small>${l}</small><b>${v}</b></div>`).join('');
+}
+
+function renderAll(){
+  pdKpis.innerHTML = [
+    ['وحدات معروضة', state.units.length],
+    ['إجمالي قيمة المحفظة', (state.units.reduce((s,u)=>s+u.price,0)/1e6).toFixed(1)+'M'],
+    ['طلبات المعاينة النشطة', state.leads.length]
+  ].map(([l,v])=>`<div class="kpi"><small>${l}</small><b>${v}</b></div>`).join('');
+
+  unitGrid.innerHTML = state.units.map(u=>`<div class="unit"><img src="${u.img}" alt="${u.title}" loading="lazy"><div class="unit-b">
+    <div style="display:flex;justify-content:space-between;align-items:center"><b>${u.title}</b><span class="badge b-ok">${u.status}</span></div>
+    <div style="font-size:12px;color:var(--muted);margin:6px 0">${u.area}</div>
+    <div style="font-size:17px;font-weight:900;color:var(--bronze-dark);margin-bottom:10px">${u.price.toLocaleString()}</div>
+    <div style="display:flex;gap:6px">
+      <button class="btn btn-bronze btn-sm" style="flex:1;justify-content:center" onclick="bookViewing('${u.title}',${u.price})">حجز معاينة</button>
+      <button class="btn btn-dark btn-sm" onclick="cPrice.value=${u.price};document.querySelector('[data-v=calc]').click()">احسب القسط</button>
+    </div>
+  </div></div>`).join('');
+
+  leadsBody.innerHTML = state.leads.map(l=>`<tr><td><b>${l.name}</b></td><td>${l.unit}</td><td>${l.budget}</td><td><span class="badge b-bronze">${l.status}</span></td><td><a class="btn btn-sec btn-sm" target="_blank" href="https://wa.me/${l.phone}?text=${encodeURIComponent('أهلاً '+l.name+' — بخصوص معاينة '+l.unit+' عبر PropDesk')}">واتساب</a></td></tr>`).join('');
+  calcInst(); lucide.createIcons();
+}
+renderAll();
+</script>
+<script src="./nuvra-sheets-sync.js"></script>
+<script>if(window.NuvraCloudKit) NuvraCloudKit.mount({"slug":"prop-desk","name":"PropDesk","accent":"#B48A4E","storagePrefix":"propdesk","tabs":["Units","Leads"]});</script>
+</body>
+</html>
